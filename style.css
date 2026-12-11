@@ -57,7 +57,8 @@ img {
 
 .skip-link {
   position: absolute;
-  top: -60px; /* just hides it off screen */
+  top: var(--space-md);
+  transform: translateY(-200%); /* hides it above the page */
   left: var(--space-md);
   background: var(--color-text);
   color: var(--color-surface);
@@ -66,11 +67,12 @@ img {
   text-decoration: none;
   font-weight: var(--font-weight-bold);
   border-radius: var(--radius);
-  transition: top 0.2s ease-in-out;
+  transition: transform 200ms ease-out;
 }
 
+/* slides down when you tab to it */
 .skip-link:focus {
-  top: var(--space-md);
+  transform: translateY(0);
   outline: var(--focus-width) solid var(--color-accent);
   outline-offset: var(--space-xs);
 }
@@ -116,9 +118,11 @@ p {
 a {
   color: var(--color-text);
   text-decoration: underline;
+  transition: color 200ms ease-out;
 }
 
-a:hover {
+a:hover,
+a:focus-visible {
   color: var(--color-accent);
 }
 
@@ -184,7 +188,8 @@ nav a {
   padding: var(--space-xs) 0;
 }
 
-nav a:hover {
+nav a:hover,
+nav a:focus-visible {
   text-decoration: underline;
 }
 
@@ -207,6 +212,16 @@ nav a:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  box-shadow: 0 1px 2px rgba(59, 42, 38, 0.1);
+  transition: transform 250ms ease-out, box-shadow 250ms ease-out;
+}
+
+/* card lift - moves up a bit and the shadow gets deeper
+   focus-within is for when a link inside the card gets focus */
+.card:hover,
+.card:focus-within {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 16px rgba(59, 42, 38, 0.2);
 }
 
 /* highlighted card - only changes the border now */
@@ -229,12 +244,16 @@ button[type="submit"] {
   cursor: pointer;
   margin-top: var(--space-sm);
   font-size: var(--font-size-base);
+  transition: background-color 200ms ease-out, transform 200ms ease-out;
 }
 
 .btn:hover,
-button[type="submit"]:hover {
+.btn:focus-visible,
+button[type="submit"]:hover,
+button[type="submit"]:focus-visible {
   background: var(--color-accent);
   color: var(--color-surface);
+  transform: translateY(-2px);
 }
 
 form div {
@@ -324,5 +343,29 @@ caption {
 @media (min-width: 64rem) {
   .grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+
+/* ===== REDUCED MOTION GUARD (keep this at the very bottom) =====
+   if someone turns on reduce motion in their OS, transitions
+   happen instantly and nothing lifts or slides */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
+  .card:hover,
+  .card:focus-within,
+  .btn:hover,
+  .btn:focus-visible,
+  button[type="submit"]:hover,
+  button[type="submit"]:focus-visible {
+      transform: none;
   }
 }
